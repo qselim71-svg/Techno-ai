@@ -7,7 +7,14 @@ exports.handler = async function (event) {
     const { message } = JSON.parse(event.body);
     const apiKey = process.env.GEMINI_API_KEY;
 
-    const url = "https://googleapis.com" + apiKey;
+    if (!apiKey) {
+      return {
+        statusCode: 200,
+        body: JSON.stringify({ reply: "Xəta: Netlify-da GEMINI_API_KEY tapılmadı." })
+      };
+    }
+
+    const url = "https://googleapis.com" + apiKey.trim();
 
     const response = await fetch(url, {
       method: "POST",
@@ -18,6 +25,14 @@ exports.handler = async function (event) {
     });
 
     const data = await response.json();
+
+    if (data.error) {
+      return {
+        statusCode: 200,
+        body: JSON.stringify({ reply: "Google API Xətası: " + data.error.message })
+      };
+    }
+
     const reply =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "Bağışlayın, cavab yaradıla bilmədi.";
@@ -29,8 +44,8 @@ exports.handler = async function (event) {
     };
   } catch (error) {
     return {
-      statusCode: 500,
-      body: JSON.stringify({ reply: "Server xətası baş verdi." })
+      statusCode: 200,
+      body: JSON.stringify({ reply: "Texniki xəta: " + error.message })
     };
   }
 };
