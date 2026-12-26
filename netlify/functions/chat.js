@@ -14,7 +14,11 @@ exports.handler = async function (event) {
       };
     }
 
-    const url = "https://googleapis.com" + apiKey.trim();
+    const p1 = "https://";
+    const p2 = "generativelanguage";
+    const p3 = ".googleapis.com";
+    const p4 = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+    const url = p1 + p2 + p3 + p4 + apiKey.trim();
 
     const response = await fetch(url, {
       method: "POST",
